@@ -32,6 +32,7 @@ include(functions/genex)
 # Options required by `VcPkgManifestFeatures`, which must be included before the `project` call.
 option(USE_SDL1 "Use SDL1.2 instead of SDL2" OFF)
 option(NONET "Disable network support" OFF)
+cmake_dependent_option(DEVILUTIONX_GL_OUTPUT "With SDL1.2: scale the picture to the screen with OpenGL 1.1" OFF "USE_SDL1" OFF)
 cmake_dependent_option(PACKET_ENCRYPTION "Encrypt network packets" ON "NOT NONET" OFF)
 # The gettext[tools] package takes a very long time to install
 if(CMAKE_TOOLCHAIN_FILE MATCHES "vcpkg.cmake$")
@@ -250,6 +251,9 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang" AND NOT PS4)
   add_compile_options("$<$<NOT:$<CONFIG:Debug>>:-ffunction-sections;-fdata-sections>")
   if(APPLE)
     add_link_options("$<$<NOT:$<CONFIG:Debug>>:LINKER:-dead_strip>")
+  elseif(CMAKE_SYSTEM_NAME MATCHES "IRIX")
+    # `--gc-sections` drops GCC's `__do_global_ctors_aux` here, so no static constructor would run.
+    add_link_options("$<$<NOT:$<CONFIG:Debug>>:LINKER:--as-needed>")
   else()
     add_link_options("$<$<NOT:$<CONFIG:Debug>>:LINKER:--gc-sections,--as-needed>")
   endif()

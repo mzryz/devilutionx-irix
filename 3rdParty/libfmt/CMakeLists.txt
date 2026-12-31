@@ -1,6 +1,6 @@
 include(functions/FetchContent_MakeAvailableExcludeFromAll)
 
-if(NOT WIN32 AND NOT APPLE AND NOT ${CMAKE_SYSTEM_NAME} STREQUAL FreeBSD)
+if(NOT WIN32 AND NOT APPLE AND NOT ${CMAKE_SYSTEM_NAME} STREQUAL FreeBSD AND NOT ${CMAKE_SYSTEM_NAME} MATCHES IRIX)
   # Enable POSIX extensions such as `readlink` and `ftruncate`.
   add_definitions(-D_POSIX_C_SOURCE=200809L)
 endif()

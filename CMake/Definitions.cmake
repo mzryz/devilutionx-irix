@@ -2,6 +2,7 @@
 foreach(
   def_name
   NOSOUND
+  DEVILUTIONX_GL_OUTPUT
   NONET
   NOEXIT
   PREFILL_PLAYER_NAME

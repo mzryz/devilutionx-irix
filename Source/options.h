@@ -500,7 +500,7 @@ struct GraphicsOptions : OptionCategoryBase {
 	/** @brief Expand the aspect ratio to match the screen. */
 	OptionEntryBoolean fitToScreen;
 #endif
-#ifndef USE_SDL1
+#if !defined(USE_SDL1) || defined(DEVILUTIONX_GL_OUTPUT)
 	/** @brief Scale the image after rendering. */
 	OptionEntryBoolean upscale;
 	/** @brief See SDL_HINT_RENDER_SCALE_QUALITY. */

@@ -23,6 +23,10 @@
 #include <3ds.h>
 #endif
 
+#ifdef __sgi
+#include <sched.h>
+#endif
+
 namespace devilution {
 
 int refreshDelay;
@@ -55,6 +59,10 @@ bool CanRenderDirectlyToOutputSurface()
 #ifdef SDL1_FORCE_DIRECT_RENDER
 	return true;
 #else
+#ifdef DEVILUTIONX_GL_OUTPUT
+	if (gl_output::IsActive())
+		return true;
+#endif
 	auto *outputSurface = GetOutputSurface();
 	return ((outputSurface->flags & SDL_DOUBLEBUF) == SDL_DOUBLEBUF
 	    && outputSurface->w == gnScreenWidth && outputSurface->h == gnScreenHeight
@@ -72,6 +80,25 @@ void LimitFrameRate()
 {
 	if (*sgOptions.Graphics.frameRateControl != FrameRateControl::CPUSleep)
 		return;
+#ifdef __sgi
+	// IRIX only wakes programs every 10 ms, so sleeping takes up to 10 ms longer than asked for.
+	// Sleep for less and pass the rest actively.
+	constexpr int StepMs = 11;
+	static uint32_t deadline;
+	const auto left = [] { return static_cast<int32_t>(deadline - SDL_GetTicks() * 1000); };
+	const int32_t wait = left();
+	if (wait <= 0 || wait > refreshDelay) {
+		// too late to keep the rhythm
+		deadline = SDL_GetTicks() * 1000 + refreshDelay;
+		return;
+	}
+	if (wait / 1000 > StepMs)
+		SDL_Delay(wait / 1000 - StepMs);
+	while (left() > 0)
+		sched_yield();
+	deadline += refreshDelay;
+	return;
+#endif
 	static uint32_t frameDeadline;
 	uint32_t tc = SDL_GetTicks() * 1000;
 	uint32_t v = 0;
@@ -127,6 +154,7 @@ void CreateBackBuffer()
 		PalSurface = GetOutputSurface();
 		RenderDirectlyToOutputSurface = true;
 	} else {
+		RenderDirectlyToOutputSurface = false;
 		PinnedPalSurface = SDLWrap::CreateRGBSurfaceWithFormat(
 		    /*flags=*/0,
 		    /*width=*/gnScreenWidth,
@@ -259,6 +287,13 @@ void RenderPresent()
 		LimitFrameRate();
 	}
 #else
+#ifdef DEVILUTIONX_GL_OUTPUT
+	if (gl_output::IsActive()) {
+		gl_output::Present();
+		LimitFrameRate();
+		return;
+	}
+#endif
 	if (SDL_Flip(surface) <= -1) {
 		ErrSdl();
 	}

@@ -11,6 +11,9 @@
 #endif
 
 #include "utils/attributes.h"
+#ifdef DEVILUTIONX_GL_OUTPUT
+#include "utils/gl_output.h"
+#endif
 #include "utils/sdl_ptrs.h"
 #include "utils/ui_fwd.h"
 
@@ -74,6 +77,16 @@ void OutputToLogical(T *x, T *y)
 	*x -= view.x;
 	*y -= view.y;
 #else
+#ifdef DEVILUTIONX_GL_OUTPUT
+	if (gl_output::IsActive()) {
+		int gameX = static_cast<int>(*x);
+		int gameY = static_cast<int>(*y);
+		gl_output::WindowToGame(gameX, gameY);
+		*x = static_cast<T>(gameX);
+		*y = static_cast<T>(gameY);
+		return;
+	}
+#endif
 	if (!OutputRequiresScaling())
 		return;
 	const SDL_Surface *surface = GetOutputSurface();
@@ -102,6 +115,16 @@ void LogicalToOutput(T *x, T *y)
 	*x = static_cast<T>(*x * scale);
 	*y = static_cast<T>(*y * scale);
 #else
+#ifdef DEVILUTIONX_GL_OUTPUT
+	if (gl_output::IsActive()) {
+		int windowX = static_cast<int>(*x);
+		int windowY = static_cast<int>(*y);
+		gl_output::GameToWindow(windowX, windowY);
+		*x = static_cast<T>(windowX);
+		*y = static_cast<T>(windowY);
+		return;
+	}
+#endif
 	if (!OutputRequiresScaling())
 		return;
 	const SDL_Surface *surface = GetOutputSurface();

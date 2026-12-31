@@ -251,6 +251,11 @@ void SetVideoMode(int width, int height, int bpp, uint32_t flags)
 
 void SetVideoModeToPrimary(bool fullscreen, int width, int height)
 {
+#ifdef DEVILUTIONX_GL_OUTPUT
+	if (*sgOptions.Graphics.upscale && gl_output::Open(fullscreen, width, height))
+		return;
+	gl_output::Close();
+#endif
 	int flags = SDL1_VIDEO_MODE_FLAGS | SDL_HWPALETTE;
 	if (fullscreen)
 		flags |= SDL_FULLSCREEN;
@@ -420,6 +425,10 @@ void ReinitializeRenderer()
 #ifdef USE_SDL1
 	const SDL_VideoInfo &current = *SDL_GetVideoInfo();
 	Size windowSize = { current.current_w, current.current_h };
+#ifdef DEVILUTIONX_GL_OUTPUT
+	if (gl_output::IsActive())
+		windowSize = { gl_output::GetSurface()->w, gl_output::GetSurface()->h };
+#endif
 	AdjustToScreenGeometry(windowSize);
 #else
 	if (*sgOptions.Graphics.upscale) {
@@ -466,6 +475,12 @@ void ReinitializeRenderer()
 void SetFullscreenMode()
 {
 #ifdef USE_SDL1
+#ifdef DEVILUTIONX_GL_OUTPUT
+	if (gl_output::IsActive()) {
+		ResizeWindow();
+		return;
+	}
+#endif
 	Uint32 flags = ghMainWnd->flags ^ SDL_FULLSCREEN;
 	if (*sgOptions.Graphics.fullscreen) {
 		flags |= SDL_FULLSCREEN;
@@ -556,6 +571,10 @@ void ResizeWindow()
 SDL_Surface *GetOutputSurface()
 {
 #ifdef USE_SDL1
+#ifdef DEVILUTIONX_GL_OUTPUT
+	if (gl_output::IsActive())
+		return gl_output::GetSurface();
+#endif
 	SDL_Surface *ret = SDL_GetVideoSurface();
 	if (ret == nullptr)
 		ErrSdl();

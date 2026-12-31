@@ -26,6 +26,9 @@
 #include "qol/xpbar.h"
 #include "utils/display.h"
 #include "utils/file_util.h"
+#ifdef DEVILUTIONX_GL_OUTPUT
+#include "utils/gl_output.h"
+#endif
 #include "utils/language.h"
 #include "utils/log.hpp"
 #include "utils/paths.h"
@@ -964,7 +967,7 @@ GraphicsOptions::GraphicsOptions()
 #if !defined(USE_SDL1) || defined(__3DS__)
     , fitToScreen("Fit to Screen", OptionEntryFlags::CantChangeInGame | OptionEntryFlags::RecreateUI, N_("Fit to Screen"), N_("Automatically adjust the game window to your current desktop screen aspect ratio and resolution."), true)
 #endif
-#ifndef USE_SDL1
+#if !defined(USE_SDL1) || defined(DEVILUTIONX_GL_OUTPUT)
     , upscale("Upscale", OnlyIfNoImplicitRenderer | OptionEntryFlags::CantChangeInGame | OptionEntryFlags::RecreateUI, N_("Upscale"), N_("Enables image scaling from the game resolution to your monitor resolution. Prevents changing the monitor resolution and allows window resizing."),
 #ifdef NXDK
           false
@@ -1017,6 +1020,10 @@ GraphicsOptions::GraphicsOptions()
 #if !defined(USE_SDL1) || defined(__3DS__)
 	fitToScreen.SetValueChangedCallback(ResizeWindowAndUpdateResolutionOptions);
 #endif
+#if defined(DEVILUTIONX_GL_OUTPUT)
+	upscale.SetValueChangedCallback(ResizeWindow);
+	scaleQuality.SetValueChangedCallback(gl_output::UpdateScaling);
+#endif
 #ifndef USE_SDL1
 	upscale.SetValueChangedCallback(ResizeWindowAndUpdateResolutionOptions);
 	scaleQuality.SetValueChangedCallback(ReinitializeTexture);
@@ -1036,7 +1043,7 @@ std::vector<OptionEntryBase *> GraphicsOptions::GetEntries()
 #if !defined(USE_SDL1) || defined(__3DS__)
 		&fitToScreen,
 #endif
-#ifndef USE_SDL1
+#if !defined(USE_SDL1) || defined(DEVILUTIONX_GL_OUTPUT)
 		&upscale,
 		&scaleQuality,
 		&integerScaling,

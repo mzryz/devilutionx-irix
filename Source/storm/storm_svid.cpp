@@ -53,6 +53,12 @@ bool IsSVidVideoMode = false;
 // Set the video mode close to the SVid resolution while preserving aspect ratio.
 void TrySetVideoModeToSVidForSDL1()
 {
+#ifdef DEVILUTIONX_GL_OUTPUT
+	if (gl_output::IsActive()) {
+		gl_output::BeginFilm(SVidWidth, SVidHeight);
+		return;
+	}
+#endif
 	const SDL_Surface *display = SDL_GetVideoSurface();
 #if defined(SDL1_VIDEO_MODE_SVID_FLAGS)
 	const int flags = SDL1_VIDEO_MODE_SVID_FLAGS;
@@ -154,6 +160,10 @@ void UpdatePalette()
 #if SDL1_VIDEO_MODE_BPP == 8
 	// When the video surface is 8bit, we need to set the output palette.
 	SDL_SetColors(SDL_GetVideoSurface(), colors, 0, NumColors);
+#endif
+#ifdef DEVILUTIONX_GL_OUTPUT
+	if (gl_output::IsActive())
+		SDL_SetPalette(gl_output::GetSurface(), SDL_LOGPAL, colors, 0, NumColors);
 #endif
 	if (SDL_SetPalette(SVidSurface.get(), SDL_LOGPAL, colors, 0, NumColors) <= 0) {
 		ErrSdl();
@@ -385,6 +395,10 @@ void SVidPlayEnd()
 		}
 	}
 #else
+#ifdef DEVILUTIONX_GL_OUTPUT
+	if (gl_output::IsActive())
+		gl_output::EndFilm();
+#endif
 	if (IsSVidVideoMode) {
 		SetVideoModeToPrimary(IsFullScreen(), gnScreenWidth, gnScreenHeight);
 		IsSVidVideoMode = false;

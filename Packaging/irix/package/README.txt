@@ -63,6 +63,12 @@ DevilutionX is under the Sustainable Use License: free of charge, for non-commer
 only.  See the folder "licenses" for this and for the parts by others.  There is no
 warranty.
 
+The source code, and where to report problems with this version:
+
+    https://github.com/mzryz/devilutionx-irix
+
+The changed SDL is in the branch irix-sdl12 of https://github.com/mzryz/gemrb-irix.
+
 Please don't report problems with this version to the DevilutionX project, which has
 nothing to do with it.
 

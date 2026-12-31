@@ -1,0 +1,44 @@
+#!/bin/sh
+# make: makes devilutionx-VERSION-irix.tardist on IRIX. Needs SGI's inst_dev and SGUG-RSE's tar and sort.
+# Packaging/irix/build puts it into build-irix; copy these from there to one folder on the IRIX machine, and
+# run it there: make, start.sh, devilutionx-launcher.fti, devilutionx-launcher.ftr, stage
+# Raise both numbers for each package that others get.
+V=1.5.6beta1; NUM=91
+umask 022; cd `dirname $0` || exit 1; HERE=`pwd`; S=$HERE/stage; G=usr/local/games/devilutionx
+rm -rf made; mkdir made
+A="root sys"; B=devilutionx.sw.base; NS="nostrip norqs"
+{ for d in usr/local usr/local/bin usr/local/games $G usr/lib/desktop/iconcatalog/pages/C/Games; do echo "d 0755 $A $d - $B"; done
+cd $S; find . -type d | sed 's,^\./,,' | grep -v '^\.$' | while read d; do echo "d 0755 $A $G/$d - $B"; done
+find . -type f | sed 's,^\./,,' | while read f; do
+	case $f in
+	devilutionx|devilutionx-launcher|lib/*) echo "f 0755 $A $G/$f stage/$f $B $NS" ;;
+	*) echo "f 0644 $A $G/$f stage/$f $B" ;;
+	esac
+done; cd ..
+echo "f 0755 $A usr/local/bin/devilutionx-launcher start.sh $B"
+T=usr/lib/filetype; R="cd \$rbase/$T; make -u > /dev/null 2>&1"
+echo "f 0644 $A $T/install/iconlib/devilutionx-launcher.fti devilutionx-launcher.fti $B"
+echo "f 0644 $A $T/install/devilutionx-launcher.ftr devilutionx-launcher.ftr $B exitop(\"$R\") removeop(\"$R\")"
+echo "l 0777 $A usr/lib/desktop/iconcatalog/pages/C/Games/DevilutionX - $B symval(/usr/local/bin/devilutionx-launcher)"
+} | LC_ALL=C /usr/sgug/bin/sort -k 5,5 > devilutionx.idb
+echo "`wc -l < devilutionx.idb` entries, `du -sk stage | cut -f1` KB"
+cat > devilutionx.spec <<X
+product devilutionx
+	id "DevilutionX $V, Diablo and Hellfire"
+	image sw
+		id "DevilutionX $V Software"
+		version $NUM
+		order 9999
+		subsys base default
+			id "DevilutionX $V Program"
+			replaces self
+			exp "devilutionx.sw.base"
+		endsubsys
+	endimage
+endproduct
+X
+PATH=/usr/sbin:/usr/bsd:/sbin:/usr/bin:/bin; export PATH
+gendist -v -dist made -sbase . -idb devilutionx.idb -spec devilutionx.spec > gendist.log 2>&1
+if [ $? -ne 0 -o ! -f made/devilutionx.sw ]; then echo "PACKAGE FAILED"; tail -20 gendist.log; exit 1; fi
+cd made; /usr/sgug/bin/tar --format=ustar --owner=root --group=sys -cf ../devilutionx-$V-irix.tardist devilutionx devilutionx.idb devilutionx.sw || exit 1
+chmod 644 ../devilutionx-$V-irix.tardist; echo "PACKAGE OK"

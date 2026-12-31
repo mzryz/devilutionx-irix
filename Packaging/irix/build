@@ -1,0 +1,54 @@
+#!/bin/bash
+# Packaging/irix/build: cross-compiles DevilutionX and its launcher for IRIX 6.5 on a Linux PC, then puts
+# together build-irix/stage, the contents of the package. About a minute on a PC with several processors.
+#
+# IRIX_CROSS has to name a folder with a GCC 9.2 for mips-sgi-irix6.5 (N32) in tools/, and in sysroot/ the
+# folders usr/lib32, usr/include and usr/sgug of an IRIX machine with SGUG-RSE.
+# The changed SDL 1.2 has to be in the folder sdl12 beside this one, see README.md.
+set -e; umask 022
+R=$(cd "$(dirname "$0")/../.."; pwd); I=$R/Packaging/irix; O=$R/build-irix; V=$(dirname "$R")/sdl12; J=-j${JOBS:-$(nproc)}
+[ -d "$IRIX_CROSS/sysroot" ] || { echo "IRIX_CROSS isn't set, see the top of this file"; exit 1; }
+[ -f "$V/Makefile.irix" ] || { echo "There is no SDL in $V, see README.md"; exit 1; }
+export IRIX_CROSS; S=$IRIX_CROSS/sysroot; T=$IRIX_CROSS/tools/bin/mips-sgi-irix6.5-; PKG=/usr/local/games/devilutionx
+mkdir -p $O/launcher
+
+echo "== SDL"
+make $J -C $V -f Makefile.irix OS=IRIX CC=${T}gcc GCC=gcc B=build/IRIX-cross \
+	"DEFS=-Iinclude -D_REENTRANT -DXTHREADS -D_SGI_MP_SOURCE -isystem $S/usr/sgug/include" \
+	"XLIBS=$S/usr/lib32/libXsgivc.so $S/usr/lib32/libXext.so $S/usr/lib32/libX11.so $S/usr/lib32/libaudio.so -L$S/usr/sgug/lib32 -Wl,-rpath-link,$S/usr/sgug/lib32:$S/usr/lib32" > $O/sdl.log 2>&1 || { tail $O/sdl.log; exit 1; }
+SDL=$V/build/IRIX-cross
+
+echo "== launcher"
+F="-O2 -std=gnu99 -w -DXMSTRINGDEFINES -DXTSTRINGDEFINES -idirafter $S/usr/include -I$V/src/video/x11 -I$V/include"
+${T}gcc $F -c $I/launcher/launcher.c -o $O/launcher/launcher.o
+${T}gcc $F -DSDL_VIDEO_DRIVER_X11_SGIVC=1 -c $V/src/video/x11/SDL_x11sgivc.c -o $O/launcher/sgivc.o
+${T}gcc $O/launcher/launcher.o $O/launcher/sgivc.o -o $O/launcher/devilutionx-launcher -static-libgcc \
+	-L$S/usr/lib32 -Wl,-rpath-link,$S/usr/lib32 -lXm -lXt -lXsgivc -lXext -lX11 -lc
+
+echo "== DevilutionX"
+# Only the package's own folder may be in the rpath: IRIX looks there before LD_LIBRARYN32_PATH, so that with
+# /usr/lib32 in it another SDL there could be taken
+M="-ffile-prefix-map=$R=/src"
+cmake -S $R -B $O/cmake -G Ninja -DCMAKE_TOOLCHAIN_FILE=$I/irix.cmake -DCMAKE_BUILD_TYPE=Release -DUSE_SDL1=ON \
+	-DDEVILUTIONX_GL_OUTPUT=ON -DNONET=ON -DBUILD_TESTING=OFF -DDISABLE_LTO=ON -DBUILD_ASSETS_MPQ=OFF -DCMAKE_STRIP=/bin/true \
+	-DDEVILUTIONX_SYSTEM_BZIP2=OFF -DDEVILUTIONX_SYSTEM_ZLIB=OFF -DCMAKE_SKIP_RPATH=ON \
+	-DSDL_INCLUDE_DIR=$V/include -DSDL_LIBRARY=$SDL/libSDL.so "-DCMAKE_CXX_FLAGS=$M" "-DCMAKE_C_FLAGS=$M" \
+	"-DCMAKE_EXE_LINKER_FLAGS=-L$S/usr/sgug/lib32 -Wl,-rpath-link,$S/usr/sgug/lib32:$S/usr/lib32 -Wl,--allow-shlib-undefined -Wl,-rpath,$PKG/lib" \
+	> $O/cmake.log 2>&1 || { tail -20 $O/cmake.log; exit 1; }
+ninja -C $O/cmake $J > $O/ninja.log 2>&1 || { grep -E 'error|undefined' $O/ninja.log | head -20; exit 1; }
+
+echo "== files of the package"
+W=$O/stage; L=$W/licenses; D=$O/cmake/_deps; rm -rf $W; mkdir -p $W/lib $L
+cp $O/cmake/devilutionx $O/launcher/devilutionx-launcher $W/; cp -L $SDL/libSDL-1.2.so.1 $S/usr/sgug/lib32/libgcc_s.so.1 $W/lib/
+chmod -R u+w $W; ${T}strip $W/devilutionx $W/devilutionx-launcher; ${T}strip --strip-unneeded $W/lib/*
+cp -rL $O/cmake/assets $W/; cp $I/package/README.txt $W/; cp $I/package/licenses/* $L/
+tr -d '\r' < $R/LICENSE.md > $L/DevilutionX.txt; cp $V/COPYING $L/SDL.txt
+for f in COPYING COPYING.LESSER; do cp $D/sdl_audiolib-src/$f $L/SDL_audiolib-$f.txt; done
+cp $D/libfmt-src/LICENSE* $L/libfmt.txt; cp $D/libsmackerdec-src/COPYING $L/libsmackerdec.txt; cp $D/bzip2-src/LICENSE $L/bzip2.txt
+cp $D/libmpq-src/COPYING $L/libmpq.txt; cp $D/simpleini-src/LICENCE* $L/simpleini.txt
+for f in OFL CC-BY; do cp $R/Packaging/resources/LICENSE.$f.txt $L/fonts-$f.txt; done
+cp $I/package/devilutionx-launcher $O/start.sh; cp $I/launcher/devilutionx-launcher.f?? $I/package/make $O/
+chmod -R u+w,a+rX $W
+# nothing may name the folders of whoever built it
+bad=$(grep -rlaF "$HOME" $W || true); [ -z "$bad" ] || { echo "These name $HOME:"; echo "$bad"; exit 1; }
+echo "OK: $W"

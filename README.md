@@ -1,86 +1,90 @@
-<p align="center">
-<img width="554" src="https://user-images.githubusercontent.com/204594/113575181-c946a400-961d-11eb-8347-a8829fa3830c.png">
-</p>
+# DevilutionX for SGI IRIX
 
----
+*Diablo* running natively on an SGI workstation: on the whole screen, scaled with OpenGL, and started from a launcher
+made for the IRIX desktop.
 
-[![Discord Channel](https://img.shields.io/discord/518540764754608128?color=%237289DA&logo=discord&logoColor=%23FFFFFF)](https://discord.gg/devilutionx)
-[![Downloads](https://img.shields.io/github/downloads/diasurgical/devilutionX/total.svg)](https://github.com/diasurgical/devilutionX/releases/latest)
-[![Codecov](https://codecov.io/gh/diasurgical/devilutionX/branch/master/graph/badge.svg)](https://codecov.io/gh/diasurgical/devilutionX)
+> **This is a modified version of [DevilutionX](https://github.com/diasurgical/devilutionX) 1.5.6.** It is an unofficial
+> fan port, not made or supported by the DevilutionX project or Blizzard Entertainment. Please
+> [report problems here](https://github.com/mzryz/devilutionx-irix/issues) and not to them.
 
-<p align="center">
-<img width="838" src="https://user-images.githubusercontent.com/204594/113578478-26912400-9623-11eb-9ff6-9bd9717462b6.png">
-</p>
+<p align="center"><img src="Packaging/irix/pictures/launcher.png" alt="The launcher on the desktop of an SGI Octane"></p>
 
-<sub>*(The health-bar and XP-bar are off by default, but can be enabled in the [game settings](https://github.com/diasurgical/devilutionX/wiki/DevilutionX-diablo.ini-configuration-guide). Widescreen can also be disabled if preferred)*</sub>
+**The launcher** is a native Motif program. Show it the folder with your game files, and it offers the games it finds
+there: Diablo, Hellfire or the shareware version. It changes the same settings as the game's own menu, says so when
+something goes wrong, and shows the log.
 
-# What is DevilutionX
+<p align="center"><img src="Packaging/irix/pictures/opengl.png" alt="Diablo on an Octane, 1024x768, scaled with OpenGL"></p>
 
-DevilutionX is a port of Diablo and Hellfire that strives to make it simple to run the game while providing engine improvements, bugfixes, and some optional quality of life features.
+**The OpenGL output** was written for this port. The game still draws its own pictures; the graphics hardware then colours
+and scales them to the size of the screen, smooth or with sharp pixels. It needs only OpenGL 1.1.
 
-Check out the [manual](https://github.com/diasurgical/devilutionX/wiki) for what features are available and how best to take advantage of them.
+**This is a beta.** Diablo and the shareware version start and play, but haven't been played far. Save often.
+**Hellfire hasn't been tested at all**, and there is no multiplayer. The full games' files aren't included, so you need
+your own copy, or the free shareware file.
 
-For a full list of changes see our [changelog](docs/CHANGELOG.md).
+The work is in the branch `irix`. DevilutionX's own readme is [README-DevilutionX.md](README-DevilutionX.md).
 
-# How to Install
+## Install the package
 
-Note: You'll need access to the data from the original game. If you don't have an original CD then you can [buy Diablo from GoG.com](https://www.gog.com/game/diablo). Alternately you can use `spawn.mpq` from the [shareware](https://github.com/diasurgical/devilutionx-assets/releases/download/v2/spawn.mpq) [[2]](http://ftp.blizzard.com/pub/demos/diablosw.exe) version, in place of `DIABDAT.MPQ`, to play the shareware portion of the game.
+Get the `.tardist` file from the [releases page](https://github.com/mzryz/devilutionx-irix/releases).
 
-Download the latest [DevilutionX release](https://github.com/diasurgical/devilutionX/releases/latest) and extract the contents to a location of your choosing or [build from source](#building-from-source).
+It needs **IRIX 6.5**, and one of these:
 
-- Copy `DIABDAT.MPQ` from the CD or GOG-installation (or [extract it from the GoG installer](https://github.com/diasurgical/devilutionX/wiki/Extracting-the-.MPQs-from-the-GoG-installer)) to the DevilutionX folder.
-- To run the Diablo: Hellfire expansion you will need to also copy `hellfire.mpq`, `hfmonk.mpq`, `hfmusic.mpq`, `hfvoice.mpq`.
+- `diabdat.mpq` from the Diablo CD or from [GOG](https://www.gog.com/game/diablo)
+- [`spawn.mpq`](https://github.com/diasurgical/devilutionx-assets/releases/download/v2/spawn.mpq), the free shareware version
+- for Hellfire, `diabdat.mpq` and also `hellfire.mpq`, `hfmonk.mpq`, `hfmusic.mpq` and `hfvoice.mpq` in the same folder,
+  with their names in small letters
 
-For more detailed instructions: [Installation Instructions](./docs/installing.md).
+Nothing else has to be installed: no SGUG-RSE, Freeware or other packages. It has been tested on one machine:
 
-# Contributing
+| Machine | Result |
+|---|---|
+| Octane, two 400 MHz R12000, V12, IRIX 6.5.30 | In town 60 pictures a second at 640x480, about 45 at 1024x768, both scaled to 1600x1200 |
 
-We are always looking for more people to help with [coding](docs/CONTRIBUTING.md), [documentation](https://github.com/diasurgical/devilutionX/wiki), testing the [latest builds](https://app.circleci.com/pipelines/github/diasurgical/devilutionX?branch=master), spreading the word, or simply just hanging out on [the chat](https://discord.gg/devilutionx).
+1. **Back up your saved games** in `~/.local/share/diasurgical/devilution` if you have played with an older DevilutionX.
+   The older one may not be able to read what this one saves. Remove SGUG-RSE's old package, if you have it, so that you
+   don't start the wrong one.
+2. Open the file with Software Manager, or install it as root with `inst -a -f` and the file's name.
+3. Log out of the desktop and in again. Then choose **Find > Games** on the Toolchest and open **DevilutionX**, or type
+   `/usr/local/bin/devilutionx-launcher` in a terminal.
+4. Press **Browse...** and open the folder with the game files.
 
-# Mods
+To remove the program, type `versions remove devilutionx` as root. That leaves your game files, saved games and settings.
 
-We hope to provide a good starting point for mods, in addition to the full Devilution source code we also provide modding tools. Also, check out the list of known [mods based on DevilutionX](https://github.com/diasurgical/devilutionX/wiki/Mods-and-related-projects).
+## What was changed
 
-# Test builds
+- **The launcher**, in [Packaging/irix/launcher](Packaging/irix/launcher).
+- **The OpenGL 1.1 output**, in [gl_output.cpp](Source/utils/gl_output.cpp): `Upscale=1` in `diablo.ini`. With `Upscale=0`
+  the monitor switches its resolution instead, with a [changed SDL 1.2](https://github.com/mzryz/gemrb-irix/tree/irix-sdl12).
+- **Big-endian fixes**: reading the game's files, and one value of items in saved games.
+- **The frame rate limit** works around IRIX's long sleeps, which had held the game at 40 pictures a second.
 
-If you want to help test the latest development stage of the next version (make sure to backup your files as these may contain bugs), you can fetch the test build artifact from one of the build server:
+A recorded game of the DevilutionX project's tests, played back on the Octane, ends with exactly the same saved game as on
+a PC.
 
-*Note: You must be logged into GitHub to download the attachments!*
+## Build it yourself
 
-[![Linux x86_64](https://github.com/diasurgical/devilutionX/actions/workflows/Linux_x86_64.yml/badge.svg)](https://github.com/diasurgical/devilutionX/actions/workflows/Linux_x86_64.yml?query=branch%3Amaster)
-[![Linux aarch64](https://github.com/diasurgical/devilutionX/actions/workflows/Linux_aarch64.yml/badge.svg)](https://github.com/diasurgical/devilutionX/actions/workflows/Linux_aarch64.yml?query=branch%3Amaster)
-[![Linux x86](https://github.com/diasurgical/devilutionX/actions/workflows/Linux_x86.yml/badge.svg)](https://github.com/diasurgical/devilutionX/actions/workflows/Linux_x86.yml?query=branch%3Amaster)
-[![Linux x86_64 SDL1](https://github.com/diasurgical/devilutionX/actions/workflows/Linux_x86_64_SDL1.yml/badge.svg)](https://github.com/diasurgical/devilutionX/actions/workflows/Linux_x86_64_SDL1.yml?query=branch%3Amaster)
-[![macOS x86_64](https://github.com/diasurgical/devilutionX/actions/workflows/macOS_x86_64.yml/badge.svg)](https://github.com/diasurgical/devilutionX/actions/workflows/macOS_x86_64.yml?query=branch%3Amaster)
-[![Windows x64](https://github.com/diasurgical/devilutionX/actions/workflows/Windows_MSVC_x64.yml/badge.svg)](https://github.com/diasurgical/devilutionX/actions/workflows/Windows_MSVC_x64.yml?query=branch%3Amaster)
-[![Windows MinGW x64](https://github.com/diasurgical/devilutionX/actions/workflows/Windows_MinGW_x64.yml/badge.svg)](https://github.com/diasurgical/devilutionX/actions/workflows/Windows_MinGW_x64.yml?query=branch%3Amaster)
-[![Windows MinGW x86](https://github.com/diasurgical/devilutionX/actions/workflows/Windows_MinGW_x86.yml/badge.svg)](https://github.com/diasurgical/devilutionX/actions/workflows/Windows_MinGW_x86.yml?query=branch%3Amaster)
-[![Android](https://github.com/diasurgical/devilutionX/actions/workflows/Android.yml/badge.svg)](https://github.com/diasurgical/devilutionX/actions/workflows/Android.yml?query=branch%3Amaster)
-[![iOS](https://github.com/diasurgical/devilutionX/actions/workflows/iOS.yml/badge.svg)](https://github.com/diasurgical/devilutionX/actions/workflows/iOS.yml?query=branch%3Amaster)
-[![PS4](https://github.com/diasurgical/devilutionX/actions/workflows/PS4.yml/badge.svg)](https://github.com/diasurgical/devilutionX/actions/workflows/PS4.yml?query=branch%3Amaster)
-[![Original Xbox](https://github.com/diasurgical/devilutionX/actions/workflows/xbox_nxdk.yml/badge.svg)](https://github.com/diasurgical/devilutionX/actions/workflows/xbox_nxdk.yml?query=branch%3Amaster)
-[![Xbox One/Series](https://github.com/diasurgical/devilutionX/actions/workflows/xbox_one.yml/badge.svg)](https://github.com/diasurgical/devilutionX/actions/workflows/xbox_one.yml?query=branch%3Amaster)
+It's compiled on a Linux PC, with CMake, Ninja, and GCC 9.2 as a cross-compiler for IRIX, plus the libraries and headers of
+an IRIX machine with [SGUG-RSE](https://github.com/sgidevnet/sgug-rse). The compiler isn't part of this. The start of
+[Packaging/irix/build](Packaging/irix/build) says where it looks for them. The changed SDL has to be next to this:
 
-Switch, Vita, 3DS, Amiga: [![CircleCI](https://circleci.com/gh/diasurgical/devilutionX.svg?style=shield)](https://app.circleci.com/pipelines/github/diasurgical/devilutionX?branch=master)
+    git clone -b irix https://github.com/mzryz/devilutionx-irix.git
+    git clone -b irix-sdl12 --single-branch https://github.com/mzryz/gemrb-irix.git sdl12
+    cd devilutionx-irix
+    env IRIX_CROSS=/where/it/is Packaging/irix/build
 
-# Building from Source
+The result is in `build-irix`. [Packaging/irix/package/make](Packaging/irix/package/make) then makes the package on an IRIX
+machine. Building on IRIX itself with SGUG-RSE's GCC may work too, but hasn't been tried.
 
-Want to compile the program by yourself? Great! Simply follow the [build instructions](./docs/building.md).
+## Thanks
 
-# Credits
+- the [DevilutionX](https://github.com/diasurgical/devilutionX) project, and Devilution before it
+- [SGUG-RSE](https://github.com/sgidevnet/sgug-rse) and all its contributors, who brought DevilutionX to IRIX first, and
+  gave IRIX a modern compiler
+- Sam Lantinga and everyone who made SDL
 
-- The original Devilution project [Devilution](https://github.com/diasurgical/devilution#credits)
-- [Everyone](https://github.com/diasurgical/devilutionX/graphs/contributors) who worked on Devilution/DevilutionX
-- [Nikolay Popov](https://www.instagram.com/nikolaypopovz/) for UI and graphics
-- [WiAParker](https://wiaparker.pl/projekty/diablo-hellfire/) for the Polish voice pack
-- And thanks to all who support the project, report bugs, and help spread the word ❤️
+## Licence
 
-# Legal
-
-DevilutionX is made publicly available and released under the Sustainable Use License (see [LICENSE](LICENSE.md))
-
-The source code in this repository is for non-commercial use only. If you use the source code you may not charge others for access to it or any derivative work thereof.
-
-Diablo® - Copyright © 1996 Blizzard Entertainment, Inc. All rights reserved. Diablo and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc. in the U.S. and/or other countries.
-
-DevilutionX and any of its maintainers are in no way associated with or endorsed by Blizzard Entertainment®.
+DevilutionX and this port are under the [Sustainable Use License](LICENSE.md): free of charge, and for non-commercial use
+only. The libraries in it have their own licences, which are in the folder `licenses` of the package. Diablo and Hellfire
+are trademarks of Blizzard Entertainment, Inc.

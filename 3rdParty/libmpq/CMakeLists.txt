@@ -36,3 +36,8 @@ endif()
 if(NXDK)
   target_compile_definitions(libmpq PRIVATE LIBMPQ_WINDOWS_NO_WCHAR)
 endif()
+
+if(CMAKE_SYSTEM_NAME MATCHES "IRIX")
+  # libmpq looks for `__MIPS__`, GCC only defines `__mips__`.
+  target_compile_definitions(libmpq PRIVATE LIBMPQ_BYTEORDER=4321)
+endif()

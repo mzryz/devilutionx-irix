@@ -142,7 +142,7 @@ void PackItem(ItemPack &packedItem, const Item &item, bool isHellfire)
 			packedItem.bMCh = item._iMaxCharges;
 			if (item.IDidx == IDI_GOLD)
 				packedItem.wValue = SDL_SwapLE16(item._ivalue);
-			packedItem.dwBuff = item.dwBuff;
+			packedItem.dwBuff = SDL_SwapLE32(item.dwBuff);
 		}
 	}
 }
